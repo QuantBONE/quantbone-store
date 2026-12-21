@@ -1,79 +1,87 @@
-# <img src="logoOpenmodels_store.svg" alt="" width="96" align="top" />&nbsp;&nbsp;&nbsp;openmodels model store
+# <img src="logoOpenmodels_store.svg" alt="" width="96" align="top" />&nbsp;&nbsp;&nbsp;QuantBONE model store
 
-A model store is a GitHub repository of [openmodels](https://github.com/openmodels-dev/openmodels) files and
-the catalog that describes them. Anyone who can read the repository can pull its models, checked against the
-catalog before they're used:
+NIR models that predict collagen yield (%) in archaeological bone, published as an
+[openmodels](https://github.com/openmodels-dev/openmodels) model store. The files hold no code, so a model from
+this store is read as data and can't run anything when you load it.
+
+The models come from [NIR-Collagen-Prediction](https://github.com/Gnpd/NIR-Collagen-Prediction), a reproduction
+of the workflow in:
+
+> Ryder, C. et al. (2026). *Refining near-infrared spectroscopy for collagen quantification: A new predictive
+> model for archaeological bone.* **Journal of Archaeological Science**, 185, 106448.
+
+## Models
+
+| Model | Pipeline | Trained on | Performance |
+|---|---|---|---|
+| `collagen-plsr-2045` | log(1/R) → Savitzky-Golay 2nd deriv. (w31, p3) → 2030–2060 nm → PLSR, 1 LV | 100 reference samples | validation (n=40): R² 0.876, RMSE 1.78% |
+| `collagen-rf-2045` | log(1/R) → Savitzky-Golay 2nd deriv. (w31, p3) → 2030–2060 nm → Random Forest, 500 trees | all 140 reference samples | LOO-CV: R² 0.894, RMSE 1.54% |
+
+**Input:** raw reflectance, 350–2500 nm at 1 nm steps (2151 values per spectrum). Each pipeline converts it to
+pseudo-absorbance itself. Clip values to be above zero first, for example `np.clip(R, 1e-6, None)`.
+**Output:** collagen yield in %.
+
+The 2030–2060 nm window targets the 2045 nm collagen band and avoids the PVA consolidant bands at 2135, 2250 and
+2296 nm.
+
+## Use a model
 
 ```bash
-pip install openmodels-hub
-openmodels pull gh:<owner>/<repo>/example-pls
+pip install openmodels-hub chemotools
+openmodels pull gh:QuantBONE/quantbone-store/collagen-plsr-2045          # the latest version
+openmodels pull gh:QuantBONE/quantbone-store/collagen-plsr-2045@1.0.0    # a given version
 ```
 
-openmodels files hold no code, so a model from a store is read as data and can't run anything when you load it.
+The pipelines contain chemotools steps, so register chemotools' estimators when you load a model:
 
-## Start a store from this template
+```python
+import numpy as np
+from openmodels import SerializationManager, SklearnSerializer
+from chemotools.utils.discovery import all_estimators
 
-1. Click **Use this template** on GitHub and create your repository (public, or private for your team).
-2. In `store.toml`, set the store's `name`, `description` and `[owner]`.
-3. Replace the example model with your own (below), or keep it while you try things out.
-4. Build the catalog and commit it:
-
-   ```bash
-   pip install openmodels-hub
-   openmodels store index
-   git add . && git commit -m "Add my models"
-   ```
+manager = SerializationManager(SklearnSerializer(custom_estimators=all_estimators))
+model = manager.load("model.json")
+collagen_pct = model.predict(np.clip(reflectance, 1e-6, None)).ravel()   # reflectance: (n, 2151)
+```
 
 ## Layout
 
 ```text
-store.toml                       # you write this: the store and each model's description and license
-openmodels-store.json            # `openmodels store index` writes this; don't edit it by hand
+store.toml                       # the store, and each model's description and license
+openmodels-store.json            # written by `openmodels store index`; don't edit it by hand
 models/
-└── example-pls/                 # the model's name
-    └── 1.0.0/model.json         # one file per version
+└── <model-name>/
+    └── <version>/model.json     # one file per version
 ```
 
-## Add a model
+## Add a model or a version
 
 Save it with openmodels 0.4 or later into `models/<name>/<version>/`:
 
 ```python
 from openmodels import SerializationManager, SklearnSerializer
+from chemotools.utils.discovery import all_estimators
 
-SerializationManager(SklearnSerializer()).save(
+SerializationManager(SklearnSerializer(custom_estimators=all_estimators)).save(
     model,
     "models/my-model/1.0.0/model.json",
     canonical=True,             # the same model always gives the same file: readable git diffs
-    feature_names=wavenumbers,  # optional: the names of the input columns
-    verify=X_check[:5],         # optional: rows stored in the file and rerun on load
+    feature_names=wavelengths,  # the input columns, e.g. "350" ... "2500"
+    verify=X_check[:3],         # rows stored in the file and rerun on load; use published data only
 )
 ```
 
-Then add a `[models.my-model]` table to `store.toml` with a `description` and a `license`, and run
-`openmodels store index` again. JSON, YAML and msgpack files are accepted; pickle files are refused.
-
-Verification rows are stored in the file, so anyone who can read the store can read them. Use rows you may
-publish, or leave them out.
-
-Large files are better published as release assets than committed: upload the file to a GitHub release and list
-it under `[[models.<name>.assets]]` in `store.toml`. See
-[Publishing a store](https://openmodels-dev.github.io/openmodels-hub/publishing.html).
-
-## Pull from the store
+For a new model, add a `[models.<name>]` table to `store.toml` with a `description` and a `license`. Then
+rebuild the catalog and check it:
 
 ```bash
-openmodels pull gh:<owner>/<repo>/example-pls          # the latest version
-openmodels pull gh:<owner>/<repo>/example-pls@1.0.0    # a given version
+openmodels store index --estimators chemotools.utils.discovery:all_estimators
+openmodels store index --check --verify --estimators chemotools.utils.discovery:all_estimators
 ```
 
-For a private store, readers need a GitHub token that can read the repository: `gh auth login`, or a
-fine-grained token with read-only access to its contents in `GITHUB_TOKEN`. In an organization that uses SSO,
-the token must be authorized for it. See
-[Using stores](https://openmodels-dev.github.io/openmodels-hub/using-stores.html).
+JSON, YAML and msgpack files are accepted; pickle files are refused.
 
-## You are responsible for
+## License
 
-- the license of each model, declared in `store.toml`;
-- what the files contain, verification rows included;
-- who can read the repository, if it is private.
+The models are released under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). If you use them, please
+cite Ryder et al. (2026).

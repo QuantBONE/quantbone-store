@@ -1,19 +1,22 @@
 {
   "schema": "openmodels-store/1",
-  "name": "my-store",
+  "name": "quantbone-store",
   "owner": {
-    "name": "Your name or organization",
-    "url": "https://github.com/your-account"
+    "name": "QuantBONE",
+    "url": "https://github.com/QuantBONE"
   },
-  "description": "Models saved with openmodels",
+  "description": "NIR models that predict collagen yield (%) in archaeological bone",
   "models": [
     {
-      "name": "example-pls",
-      "description": "Example: PLS regression on synthetic NIR spectra, 9000-4000 cm-1. Replace it with your own.",
-      "license": "CC0-1.0",
+      "name": "collagen-plsr-2045",
+      "description": "Collagen yield (%) from NIR reflectance of bone, 350-2500 nm at 1 nm (2151 inputs). log(1/R), Savitzky-Golay 2nd derivative (w31, p3), 2030-2060 nm, PLSR 1 LV. Fit on 100 reference samples; validation (n=40) R2 0.876, RMSE 1.78%. Ryder et al. 2026, J. Archaeol. Sci. 185, 106448",
+      "license": "CC-BY-4.0",
       "keywords": [
-        "example",
         "nir",
+        "collagen",
+        "bone",
+        "archaeology",
+        "radiocarbon",
         "pls"
       ],
       "tags": {
@@ -22,45 +25,100 @@
       "versions": [
         {
           "version": "1.0.0",
-          "url": "models/example-pls/1.0.0/model.json",
+          "url": "models/collagen-plsr-2045/1.0.0/model.json",
           "format": "json",
           "format_version": 4.2,
-          "size": 46972,
+          "size": 101057,
           "fingerprint": {
             "algorithm": "sha256",
-            "value": "f80ccf2ab594e9c7da7485edf9e15843e424cbd3d7663e92c6d8ac9ac82edf8d"
+            "value": "e1b61a50184e865d6503ee7ec59bed97fa4a845f8dc1a19b31ea4a5b70b66c24"
           },
           "signature": {
             "fitted": true,
             "inputs": {
-              "n_features": 101,
+              "n_features": 2151,
               "axis": {
-                "first": 9000.0,
-                "last": 4000.0
+                "first": 350.0,
+                "last": 2500.0
               }
             },
             "outputs": {
               "task": "regression",
               "methods": [
                 "predict",
-                "transform",
-                "inverse_transform"
+                "transform"
               ]
             }
           },
           "verification": {
             "rows": 3,
             "methods": [
-              "inverse_transform",
-              "predict",
-              "transform"
+              "predict"
             ],
             "rtol": 1e-07
           },
           "packages": {
+            "chemotools": "0.5.0",
             "sklearn": "1.9.1"
           },
-          "published": "2026-12-16"
+          "published": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "name": "collagen-rf-2045",
+      "description": "Collagen yield (%) from NIR reflectance of bone, 350-2500 nm at 1 nm (2151 inputs). log(1/R), Savitzky-Golay 2nd derivative (w31, p3), 2030-2060 nm, Random Forest (500 trees). Fit on all 140 reference samples; LOO-CV R2 0.894, RMSE 1.54%. Ryder et al. 2026, J. Archaeol. Sci. 185, 106448",
+      "license": "CC-BY-4.0",
+      "keywords": [
+        "nir",
+        "collagen",
+        "bone",
+        "archaeology",
+        "radiocarbon",
+        "random-forest"
+      ],
+      "tags": {
+        "latest": "1.0.0"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "models/collagen-rf-2045/1.0.0/model.json",
+          "format": "json",
+          "format_version": 4.2,
+          "size": 5716393,
+          "fingerprint": {
+            "algorithm": "sha256",
+            "value": "6b111b707a30c3ebf48402234a17a97c8c6522c9d74306c6ccc2f3de539712b3"
+          },
+          "signature": {
+            "fitted": true,
+            "inputs": {
+              "n_features": 2151,
+              "axis": {
+                "first": 350.0,
+                "last": 2500.0
+              }
+            },
+            "outputs": {
+              "task": "regression",
+              "methods": [
+                "predict"
+              ]
+            }
+          },
+          "verification": {
+            "rows": 3,
+            "methods": [
+              "predict"
+            ],
+            "rtol": 1e-07
+          },
+          "packages": {
+            "chemotools": "0.5.0",
+            "sklearn": "1.9.1"
+          },
+          "published": "2026-12-21"
         }
       ]
     }
