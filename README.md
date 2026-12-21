@@ -53,6 +53,9 @@ model = manager.load("model.json")
 collagen_pct = model.predict(np.clip(reflectance, 1e-6, None)).ravel()   # reflectance: (n, 2151)
 ```
 
+A complete recorded run of the CLI against this store (adding the store, searching, pulling, inspecting,
+verifying, predicting, and the checks that refuse bad input) is in [docs/cli-workflow.md](docs/cli-workflow.md).
+
 ## Layout
 
 ```text
