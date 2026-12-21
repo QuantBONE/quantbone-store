@@ -13,4 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: openmodels-dev/validate-store@v1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"           # the same as the action's python-version
+      - run: python -m pip install chemotools==0.5.0
+      - run: >-
+          openmodels store index --check --verify --refresh-assets
+          --estimators chemotools.utils.discovery:all_estimators .
