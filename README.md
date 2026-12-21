@@ -21,6 +21,15 @@ of the workflow in:
 pseudo-absorbance itself. Clip values to be above zero first, for example `np.clip(R, 1e-6, None)`.
 **Output:** collagen yield in %.
 
+### Versions
+
+| Model | Version | Notes |
+|---|---|---|
+| `collagen-plsr-2045` | **1.0.1** (latest) | Refit with scikit-learn 1.9.1 and openmodels 0.4.1. Same model as 1.0.0 (predictions agree to 2e-11), now complete: `transform` works and is verified. |
+| | 1.0.0 | Converted from the notebook's original file. `predict` only: that file lacked the scaling attributes `transform` needs. |
+| `collagen-rf-2045` | **1.1.0** (latest) | Refit with scikit-learn 1.9.1 and openmodels 0.4.1, same recipe and seed. Its trees differ slightly from 1.0.0 (predictions within 0.1 percentage points). LOO-CV R² 0.894, RMSE 1.54%. |
+| | 1.0.0 | Converted from the notebook's original file (trained with scikit-learn 1.7.1). |
+
 The 2030–2060 nm window targets the 2045 nm collagen band and avoids the PVA consolidant bands at 2135, 2250 and
 2296 nm.
 

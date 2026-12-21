@@ -20,9 +20,50 @@
         "pls"
       ],
       "tags": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": [
+        {
+          "version": "1.0.1",
+          "url": "models/collagen-plsr-2045/1.0.1/model.json",
+          "format": "json",
+          "format_version": 4.2,
+          "size": 101488,
+          "fingerprint": {
+            "algorithm": "sha256",
+            "value": "a29cde2d9704570d9dad6d03c675c37c17a7d27fd615424a4423bb8458de7ca5"
+          },
+          "signature": {
+            "fitted": true,
+            "inputs": {
+              "n_features": 2151,
+              "axis": {
+                "first": 350.0,
+                "last": 2500.0
+              }
+            },
+            "outputs": {
+              "task": "regression",
+              "methods": [
+                "predict",
+                "transform"
+              ]
+            }
+          },
+          "verification": {
+            "rows": 3,
+            "methods": [
+              "predict",
+              "transform"
+            ],
+            "rtol": 1e-07
+          },
+          "packages": {
+            "chemotools": "0.5.0",
+            "sklearn": "1.9.1"
+          },
+          "published": "2026-12-21"
+        },
         {
           "version": "1.0.0",
           "url": "models/collagen-plsr-2045/1.0.0/model.json",
@@ -78,9 +119,48 @@
         "random-forest"
       ],
       "tags": {
-        "latest": "1.0.0"
+        "latest": "1.1.0"
       },
       "versions": [
+        {
+          "version": "1.1.0",
+          "url": "models/collagen-rf-2045/1.1.0/model.json",
+          "format": "json",
+          "format_version": 4.2,
+          "size": 5722017,
+          "fingerprint": {
+            "algorithm": "sha256",
+            "value": "8c318b351c45c493b16685408e5a63b582a0f0f60141f610ed18a0a4dfdeb56d"
+          },
+          "signature": {
+            "fitted": true,
+            "inputs": {
+              "n_features": 2151,
+              "axis": {
+                "first": 350.0,
+                "last": 2500.0
+              }
+            },
+            "outputs": {
+              "task": "regression",
+              "methods": [
+                "predict"
+              ]
+            }
+          },
+          "verification": {
+            "rows": 3,
+            "methods": [
+              "predict"
+            ],
+            "rtol": 1e-07
+          },
+          "packages": {
+            "chemotools": "0.5.0",
+            "sklearn": "1.9.1"
+          },
+          "published": "2026-12-21"
+        },
         {
           "version": "1.0.0",
           "url": "models/collagen-rf-2045/1.0.0/model.json",
